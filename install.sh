@@ -107,6 +107,15 @@ brew_packages() {
   fi
   eval "$("$prefix/bin/brew" shellenv)"
 
+  # Homebrew 7 loads formulae from a third-party tap only after `brew trust`.
+  # Trust the taps that the Brewfile uses on this OS.
+  local taps
+  taps="$(brew bundle list --taps --file="$DOTFILES/Brewfile")"
+  if [[ -n "$taps" ]]; then
+    # shellcheck disable=SC2086  # one argument for each tap
+    brew trust --tap $taps >/dev/null
+  fi
+
   step "Homebrew: brew bundle (installs only what is missing)"
   if ! brew bundle --no-upgrade --file="$DOTFILES/Brewfile"; then
     warn "brew bundle could not install some packages. See the output above."
