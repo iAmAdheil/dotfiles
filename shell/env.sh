@@ -1,11 +1,16 @@
-# shellcheck shell=bash
-# Shared environment for zsh and bash: PATH and exports.
+# shellcheck shell=sh
+# Shared environment for zsh, bash and sh: PATH and exports.
 #
 # Loaded by every shell, including scripts and `ssh host cmd`:
 #   zsh  -> ~/.zshenv (and ~/.zprofile again on macOS)
 #   bash -> ~/.bashrc
+#   sh   -> ~/.profile (Linux graphical login runs it with dash)
 #
-# Keep this file fast: no subprocesses, no `eval "$(tool init)"`.
+# Write plain POSIX sh here: no [[ ]], no ${var//old/new}, no arrays.
+# `shellcheck -s sh` finds mistakes. Keep this file fast: no subprocesses,
+# no `eval "$(tool init)"`.
+
+export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 # Interactive things (aliases, prompt, completion) go in aliases.sh or ~/.zshrc.
 
 
@@ -14,11 +19,24 @@
 # ---------------------------------------------------------------------------
 
 # Remove a folder from PATH.
+# Plain POSIX sh: dash has no ${var//old/new}, so walk the entries one by one.
 _path_remove() {
-  PATH=":$PATH:"
-  PATH="${PATH//:$1:/:}"
-  PATH="${PATH#:}"
-  PATH="${PATH%:}"
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) return 0 ;;    # not in PATH: nothing to do
+  esac
+
+  _path_rest="$PATH:"
+  _path_new=""
+  while [ -n "$_path_rest" ]; do
+    _path_dir="${_path_rest%%:*}"     # first entry
+    _path_rest="${_path_rest#*:}"     # the entries after it
+    if [ -n "$_path_dir" ] && [ "$_path_dir" != "$1" ]; then
+      _path_new="${_path_new:+$_path_new:}$_path_dir"
+    fi
+  done
+  PATH="$_path_new"
+  unset _path_rest _path_new _path_dir
 }
 
 # Put a folder at the front of PATH. Do nothing if the folder does not exist.
@@ -139,13 +157,15 @@ path_append "$HOME/.antigravity/antigravity/bin"
 # OS-specific settings
 # ---------------------------------------------------------------------------
 
-case "$OSTYPE" in
-  darwin*)
+# bash and zsh set $OSTYPE. dash does not, so ask uname.
+# shellcheck disable=SC3028
+case "${OSTYPE:-$(uname -s)}" in
+  darwin* | Darwin*)
     if [ -f "$DOTFILES/shell/macos.sh" ]; then
       . "$DOTFILES/shell/macos.sh"
     fi
     ;;
-  linux*)
+  linux* | Linux*)
     if [ -f "$DOTFILES/shell/linux.sh" ]; then
       . "$DOTFILES/shell/linux.sh"
     fi

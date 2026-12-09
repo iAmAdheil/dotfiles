@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # Linux-only environment. Loaded at the end of env.sh. No aliases here (see aliases.sh).
 
 # grep: GNU grep reads GREP_COLORS. It prints a warning if GREP_COLOR is set.
