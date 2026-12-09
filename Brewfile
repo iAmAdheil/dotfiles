@@ -13,6 +13,7 @@ tap "oven-sh/bun"
 brew "starship"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+brew "bash-completion@2"
 
 # Core command-line tools
 brew "git"

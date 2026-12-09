@@ -136,10 +136,14 @@ tmux_plugins() {
 # Example: git/.config/git/ignore -> ~/.config/git/ignore
 # Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
 # ---------------------------------------------------------------------------
-PACKAGES=(zsh bash git tmux)
+PACKAGES=(zsh bash git tmux nvim yazi gh)
 if [[ $OS == mac ]]; then
   PACKAGES+=(ghostty)
 fi
+
+# Folders linked as one link, not file by file. A file that the app (or you)
+# adds in the folder goes into the repo at once. Paths are relative to $HOME.
+LINK_DIRS=(.config/nvim)
 
 link() {
   local src="$1" dst="$2"
@@ -159,11 +163,24 @@ link() {
 
 link_all() {
   step "Links: ${PACKAGES[*]}"
-  local pkg src
+  local pkg src dir
+  local -a prune
   for pkg in "${PACKAGES[@]}"; do
+    # Folders in LINK_DIRS: link the whole folder, and skip the files in it.
+    prune=()
+    for dir in "${LINK_DIRS[@]}"; do
+      if [[ -d "$DOTFILES/$pkg/$dir" ]]; then
+        link "$DOTFILES/$pkg/$dir" "$HOME/$dir"
+        prune+=(-path "$DOTFILES/$pkg/$dir" -prune -o)
+      fi
+    done
+
+    # All other files: one link for each file.
+    # ${prune[@]+...}: an empty array is an error in bash 3.2 (macOS /bin/bash) with set -u.
     while IFS= read -r -d '' src; do
       link "$src" "$HOME/${src#"$DOTFILES/$pkg/"}"
-    done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store ! -name '*.sw[po]' ! -name '*~' -print0)
+    done < <(find "$DOTFILES/$pkg" ${prune[@]+"${prune[@]}"} \
+               -type f ! -name .DS_Store ! -name '*.sw[po]' ! -name '*~' -print0)
   done
   if (( BACKED_UP )); then
     echo "Old files: $BACKUP"

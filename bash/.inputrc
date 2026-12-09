@@ -1,0 +1,44 @@
+# Readline settings: bash, and other programs that use readline (python, psql, ...).
+# The key bindings match ~/.zshrc.
+
+$include /etc/inputrc
+
+# ---------------------------------------------------------------------------
+# Completion
+# ---------------------------------------------------------------------------
+
+set completion-ignore-case on        # `cd dow<Tab>` finds Downloads
+set completion-map-case on           # `-` and `_` match each other
+set show-all-if-ambiguous on         # show the list at the first Tab, not the second
+set colored-stats on                 # color the list like ls
+set colored-completion-prefix on     # color the part you already typed
+set mark-symlinked-directories on    # add `/` after a link to a folder
+set skip-completed-text on           # do not repeat text that is after the cursor
+
+
+# ---------------------------------------------------------------------------
+# Other settings
+# ---------------------------------------------------------------------------
+
+set bell-style none
+set enable-bracketed-paste on        # paste text as text: it does not run line by line
+
+
+# ---------------------------------------------------------------------------
+# Keys
+# ---------------------------------------------------------------------------
+
+# Up / Down: search history for lines that start with the text before the cursor.
+"\e[A": history-search-backward
+"\eOA": history-search-backward
+"\e[B": history-search-forward
+"\eOB": history-search-forward
+
+# Ctrl+Left / Ctrl+Right and Alt+Left / Alt+Right: move one word.
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word
+"\e[1;3C": forward-word
+"\e[1;3D": backward-word
+
+# Shift+Tab: go back through the completions.
+"\e[Z": menu-complete-backward

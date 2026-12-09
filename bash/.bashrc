@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # bash: interactive shells, and commands run over SSH (`ssh host cmd`).
-# zsh is the main shell. This file gives bash the same PATH and aliases.
+# zsh is the main shell. This file gives bash the same PATH, aliases, history
+# and tools. Key bindings are in ~/.inputrc.
 
 export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 
@@ -18,19 +19,83 @@ if [ -f "$DOTFILES/shell/aliases.sh" ]; then
 fi
 
 
-# History
+# ---------------------------------------------------------------------------
+# History: large, no duplicates, written after each command.
+# ---------------------------------------------------------------------------
+
+# Not in the repo: history can contain secrets. Same folder as the zsh history.
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/bash/history"
+if [ ! -d "${HISTFILE%/*}" ]; then
+  mkdir -p "${HISTFILE%/*}"
+fi
 HISTSIZE=100000
 HISTFILESIZE=100000
-HISTCONTROL=ignoreboth:erasedups
-shopt -s histappend
-shopt -s checkwinsize
+HISTCONTROL=ignoreboth:erasedups     # no duplicates, no commands that start with a space
+HISTIGNORE="ls:l:ll:la:pwd:clear:history:exit"
+HISTTIMEFORMAT="%F %T  "             # `history` shows the date and time
+
+shopt -s histappend    # add to the file, do not overwrite it
+shopt -s cmdhist       # save a multi-line command as one entry
+shopt -s histverify    # `!!` shows the command before it runs
+
+# Write each command to the file at once, so a new shell sees it.
+PROMPT_COMMAND="history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 
 
-# nvm
+# ---------------------------------------------------------------------------
+# Options
+# ---------------------------------------------------------------------------
+
+shopt -s checkwinsize  # update LINES and COLUMNS after a window resize
+shopt -s no_empty_cmd_completion
+
+# These options need bash 4 or later (macOS /bin/bash is 3.2).
+if (( BASH_VERSINFO[0] >= 4 )); then
+  shopt -s autocd      # type a folder name to cd into it
+  shopt -s cdspell     # correct small typing errors in cd
+  shopt -s dirspell    # correct small typing errors in folder names at Tab
+  shopt -s globstar    # `**` matches all files and folders below
+  shopt -s checkjobs   # warn at exit if jobs still run
+fi
+
+
+# ---------------------------------------------------------------------------
+# Completion (bash-completion): Homebrew first, then the apt copy on Linux.
+# Skip it if /etc/bash.bashrc loaded it already.
+# ---------------------------------------------------------------------------
+
+if [ -z "${BASH_COMPLETION_VERSINFO:-}" ]; then
+  for _file in \
+      "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" \
+      /usr/share/bash-completion/bash_completion; do
+    if [ -r "$_file" ]; then
+      # shellcheck source=/dev/null
+      . "$_file"
+      break
+    fi
+  done
+  unset _file
+fi
+
+
+# ---------------------------------------------------------------------------
+# Terminal tab title: the current folder.
+# ---------------------------------------------------------------------------
+
+_title_prompt() {
+  printf '\e]0;%s\a' "${PWD/#$HOME/\~}"
+}
+PROMPT_COMMAND="_title_prompt; $PROMPT_COMMAND"
+
+
+# ---------------------------------------------------------------------------
+# Tools
+# ---------------------------------------------------------------------------
+
+# nvm (slow: about 300 ms of startup)
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   . "$NVM_DIR/nvm.sh"
 fi
-
 
 # Prompt
 if command -v starship >/dev/null; then
@@ -38,7 +103,6 @@ if command -v starship >/dev/null; then
 else
   PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[36m\]\w\[\e[0m\]\$ '
 fi
-
 
 # fzf: Ctrl+R, Ctrl+T, Alt+C. Settings are in aliases.sh.
 if command -v fzf >/dev/null; then
@@ -57,7 +121,10 @@ if command -v zoxide >/dev/null; then
 fi
 
 
+# ---------------------------------------------------------------------------
 # Machine-only settings and secrets (not in git)
+# ---------------------------------------------------------------------------
+
 if [ -f "$HOME/.bashrc.local" ]; then
   . "$HOME/.bashrc.local"
 fi
