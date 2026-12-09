@@ -39,6 +39,10 @@ Exceptions, not linked:
 - `shell/`: zsh and bash load its files directly from `~/dotfiles/shell/`.
 - `starship/`: `env.sh` sets `STARSHIP_CONFIG=~/dotfiles/starship/starship.toml`.
 
+Folders in `LINK_DIRS` (in `install.sh`) get one link for the whole folder, not one link
+for each file. Now only `~/.config/nvim`. A new file in that folder goes into the repo at once.
+For all other packages, run `./install.sh --links` after you add a file.
+
 The repo must be at `~/dotfiles`.
 
 | Package | Contents | Machines |
@@ -47,9 +51,12 @@ The repo must be at `~/dotfiles`.
 | | `aliases.sh`: aliases, shared by zsh and bash | all |
 | | `macos.sh`, `linux.sh`: environment for one OS | all |
 | `zsh` | `.zshenv` (loads env.sh), `.zprofile` (macOS PATH order fix), `.zshrc` (interactive) | all |
-| `bash` | `.bashrc`, `.bash_profile`: load the same env.sh and aliases.sh | all |
+| `bash` | `.bashrc`, `.bash_profile`: load the same env.sh and aliases.sh. `.inputrc`: readline keys | all |
 | `git` | `.gitconfig`, `.config/git/ignore` | all |
 | `tmux` | `.tmux.conf`. install.sh installs TPM and the plugins | all |
+| `nvim` | `.config/nvim`, based on kickstart.nvim (upstream commit `8e35dbe`). Linked as one folder | all |
+| `yazi` | `.config/yazi/yazi.toml` | all |
+| `gh` | `.config/gh/config.yml` only. `hosts.yml` holds the GitHub token: never add it | all |
 | `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |
 | `ghostty` | `.config/ghostty/config.ghostty`, backgrounds | macOS |
 
