@@ -16,7 +16,14 @@ DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 BACKED_UP=0
 
-PACKAGES=(shell zsh bash git starship)
+# zsh and bash load shell/*.sh from ~/dotfiles. A clone in another place does not work.
+if [[ "$DOTFILES" != "$HOME/dotfiles" ]]; then
+  echo "error: clone this repo to ~/dotfiles (it is at $DOTFILES)" >&2
+  exit 1
+fi
+
+# shell/ is not linked. zsh and bash load its files from the repo.
+PACKAGES=(zsh bash git starship)
 case "$OSTYPE" in
   darwin*) PACKAGES+=(ghostty) ;;
   linux*)  ;;
@@ -41,7 +48,7 @@ link() {
 for pkg in "${PACKAGES[@]}"; do
   while IFS= read -r -d '' src; do
     link "$src" "$HOME/${src#"$DOTFILES/$pkg/"}"
-  done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store -print0)
+  done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store ! -name '*.sw[po]' ! -name '*~' -print0)
 done
 
 echo "Done: ${PACKAGES[*]}. Open a new shell to load the changes."

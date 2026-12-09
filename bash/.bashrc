@@ -1,12 +1,13 @@
 # bash: interactive shells, and commands run over SSH (`ssh host cmd`).
 # zsh is the main shell. This file gives bash the same PATH and aliases.
 
-[ -f "$HOME/.config/shell/env.sh" ] && . "$HOME/.config/shell/env.sh"
+export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+[ -f "$DOTFILES/shell/env.sh" ] && . "$DOTFILES/shell/env.sh"
 
 # Stop here if the shell is not interactive.
 [[ $- == *i* ]] || return
 
-[ -f "$HOME/.config/shell/aliases.sh" ] && . "$HOME/.config/shell/aliases.sh"
+[ -f "$DOTFILES/shell/aliases.sh" ] && . "$DOTFILES/shell/aliases.sh"
 
 HISTSIZE=100000
 HISTFILESIZE=100000

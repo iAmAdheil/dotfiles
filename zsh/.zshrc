@@ -1,6 +1,6 @@
 # Interactive zsh only. Plain zsh, no framework.
-#   PATH and exports  -> ~/.config/shell/env.sh   (loaded by ~/.zshenv)
-#   Aliases           -> ~/.config/shell/aliases.sh
+#   PATH and exports  -> $DOTFILES/shell/env.sh      (loaded by ~/.zshenv)
+#   Aliases           -> $DOTFILES/shell/aliases.sh
 #   Secrets, settings for this machine only -> ~/.zshrc.local (not in git)
 
 # Source the first file in the list that exists.
@@ -87,7 +87,7 @@ add-zsh-hook preexec _title_preexec
 # ---------------------------------------------------------------------------
 # Aliases (shared with bash)
 # ---------------------------------------------------------------------------
-_source_first "$HOME/.config/shell/aliases.sh"
+_source_first "$DOTFILES/shell/aliases.sh"
 alias printpath='print -l $path'
 
 # ---------------------------------------------------------------------------

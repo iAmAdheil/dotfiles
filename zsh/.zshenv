@@ -1,4 +1,5 @@
 # Runs for every zsh: login, interactive, scripts and `ssh host cmd`.
-# PATH and exports live in ~/.config/shell/env.sh, shared with bash.
+# PATH and exports live in $DOTFILES/shell/env.sh, shared with bash.
+export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 typeset -U path PATH fpath FPATH manpath MANPATH
-[ -f "$HOME/.config/shell/env.sh" ] && . "$HOME/.config/shell/env.sh"
+[ -f "$DOTFILES/shell/env.sh" ] && . "$DOTFILES/shell/env.sh"

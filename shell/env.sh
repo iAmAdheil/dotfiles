@@ -62,8 +62,8 @@ path_append "$HOME/.antigravity/antigravity/bin"
 
 # --- OS-specific -------------------------------------------------------------
 case "$OSTYPE" in
-  darwin*) [ -f "$HOME/.config/shell/macos.sh" ] && . "$HOME/.config/shell/macos.sh" ;;
-  linux*)  [ -f "$HOME/.config/shell/linux.sh" ] && . "$HOME/.config/shell/linux.sh" ;;
+  darwin*) [ -f "$DOTFILES/shell/macos.sh" ] && . "$DOTFILES/shell/macos.sh" ;;
+  linux*)  [ -f "$DOTFILES/shell/linux.sh" ] && . "$DOTFILES/shell/linux.sh" ;;
 esac
 
 export PATH
