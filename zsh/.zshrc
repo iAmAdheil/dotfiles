@@ -43,7 +43,12 @@ setopt prompt_subst
 # History: large, no duplicates, shared between open shells.
 # ---------------------------------------------------------------------------
 
-HISTFILE="$HOME/.zsh_history"
+# The history file is not in the repo: it contains secrets (API keys, tokens).
+# ~/.local/state is the XDG location for state files.
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+if [[ ! -d "${HISTFILE:h}" ]]; then
+  mkdir -p "${HISTFILE:h}"
+fi
 HISTSIZE=100000
 SAVEHIST=100000
 HISTORY_IGNORE="(ls|l|ll|la|pwd|clear|history|exit)"

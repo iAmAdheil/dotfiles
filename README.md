@@ -49,6 +49,7 @@ The repo must be at `~/dotfiles`.
 | `zsh` | `.zshenv` (loads env.sh), `.zprofile` (macOS PATH order fix), `.zshrc` (interactive) | all |
 | `bash` | `.bashrc`, `.bash_profile`: load the same env.sh and aliases.sh | all |
 | `git` | `.gitconfig`, `.config/git/ignore` | all |
+| `tmux` | `.tmux.conf`. install.sh installs TPM and the plugins | all |
 | `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |
 | `ghostty` | `.config/ghostty/config.ghostty`, backgrounds | macOS |
 

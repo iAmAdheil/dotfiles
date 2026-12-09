@@ -118,13 +118,25 @@ other_tools() {
   fi
 }
 
+# tmux plugin manager, then the plugins listed in ~/.tmux.conf.
+# Runs after the links, because it reads the plugin list from ~/.tmux.conf.
+tmux_plugins() {
+  local tpm="$HOME/.tmux/plugins/tpm"
+  if [[ ! -d "$tpm" ]]; then
+    step "tmux plugins: install"
+    git clone --depth 1 https://github.com/tmux-plugins/tpm "$tpm"
+    TMUX_PLUGIN_MANAGER_PATH="$HOME/.tmux/plugins/" "$tpm/bin/install_plugins" \
+      || warn "tmux plugins did not install. In tmux, push prefix + I."
+  fi
+}
+
 # ---------------------------------------------------------------------------
 # 4. Links
 # Each package folder holds files at the same path they have under $HOME.
 # Example: git/.config/git/ignore -> ~/.config/git/ignore
 # Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
 # ---------------------------------------------------------------------------
-PACKAGES=(zsh bash git)
+PACKAGES=(zsh bash git tmux)
 if [[ $OS == mac ]]; then
   PACKAGES+=(ghostty)
 fi
@@ -185,8 +197,11 @@ fi
 
 link_all
 
-if (( ! LINKS_ONLY )) && [[ $OS == linux ]]; then
-  login_shell
+if (( ! LINKS_ONLY )); then
+  tmux_plugins
+  if [[ $OS == linux ]]; then
+    login_shell
+  fi
 fi
 
 # An installer can add lines to a linked shell file. Show it, so it does not go into git by accident.
