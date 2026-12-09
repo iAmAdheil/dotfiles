@@ -137,6 +137,40 @@ export GOPATH="$HOME/go"
 export BUN_INSTALL="$HOME/.bun"
 export NVM_DIR="$HOME/.nvm"
 
+# Node from nvm, for shells that do not load nvm: scripts, `ssh host cmd`, agents.
+# (Interactive shells load nvm itself in ~/.zshrc and ~/.bashrc.)
+# Uses the version in ~/.nvm/alias/default if it is a number (22 or 22.15.0).
+# Otherwise (for example lts/*) it uses the last folder in name order.
+_nvm_default_bin() {
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    emulate -L sh    # zsh: a glob with no match is not an error, as in sh
+  fi
+  _nvm_want=""
+  if [ -r "$NVM_DIR/alias/default" ]; then
+    read -r _nvm_want < "$NVM_DIR/alias/default"
+  fi
+  _nvm_want="${_nvm_want#v}"
+  _nvm_pick=""
+  for _nvm_dir in "$NVM_DIR"/versions/node/v*; do
+    if [ ! -d "$_nvm_dir/bin" ]; then
+      continue
+    fi
+    case "$_nvm_want" in
+      [0-9]*)
+        case "${_nvm_dir##*/v}" in
+          "$_nvm_want" | "$_nvm_want".*) _nvm_pick="$_nvm_dir" ;;
+        esac
+        ;;
+      *) _nvm_pick="$_nvm_dir" ;;
+    esac
+  done
+  if [ -n "$_nvm_pick" ]; then
+    path_append "$_nvm_pick/bin"
+  fi
+  unset _nvm_want _nvm_pick _nvm_dir
+}
+_nvm_default_bin
+
 # Starship reads its config directly from the repo (no link in ~/.config).
 export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
 

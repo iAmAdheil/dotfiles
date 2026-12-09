@@ -1,5 +1,6 @@
 # One-line prompt, styled like powerlevel10k "lean".
 # Looks like:   [~/.config/qtile]  master ⇣1 +8 !1 
+# Over SSH, the user and machine come first:  adheil@machine [~]
 # Needs a Nerd Font (v3) in the terminal for the icons.
 # All text is bold. Colors are xterm-256 numbers: 31/39 blue, 76 green, 178 yellow, 196 red.
 # The arrow is the Nerd Font chevron U+F054: #6bd732 bright green, red on error.
@@ -7,7 +8,7 @@
 
 add_newline = true  # Blank line between the previous command output and the next prompt
 
-format = "$os$directory${custom.js}${custom.ts}${custom.html}$python$rust$c$cpp$golang$java$kotlin$swift$lua$ruby$php$docker_context$git_branch$git_status$character"
+format = "$os$username$hostname$directory${custom.js}${custom.ts}${custom.html}$python$rust$c$cpp$golang$java$kotlin$swift$lua$ruby$php$docker_context$git_branch$git_status$character"
 
 [os]
 disabled = false
@@ -18,6 +19,18 @@ format = "[$symbol]($style) "
 Arch = ""
 Macos = ""
 Linux = ""
+Mint = ""
+
+# user@machine: only over SSH (and for root), so you can see which machine you are on.
+[username]
+style_user = "bold #a9b665"
+style_root = "bold 196"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = true
+style = "bold #a9b665"
+format = "[@$hostname]($style) "
 
 # The directory module draws [path] with blue brackets.
 [directory]

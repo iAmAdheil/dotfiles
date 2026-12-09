@@ -37,6 +37,17 @@ has() {
   command -v "$1" >/dev/null 2>&1
 }
 
+# With SUDO_ASKPASS set, sudo gets the password from that program (`sudo -A`).
+# This lets install.sh run with no terminal, for example over `ssh host cmd`.
+# The Homebrew installer reads SUDO_ASKPASS too.
+sudo() {
+  if [[ -n "${SUDO_ASKPASS:-}" ]]; then
+    command sudo -A "$@"
+  else
+    command sudo "$@"
+  fi
+}
+
 # zsh and bash load shell/*.sh from ~/dotfiles. A clone in another place does not work.
 if [[ "$DOTFILES" != "$HOME/dotfiles" ]]; then
   echo "error: clone this repo to ~/dotfiles (it is at $DOTFILES)" >&2
@@ -68,7 +79,8 @@ linux_base() {
   step "apt: base packages (needs sudo)"
   # build-essential, procps, curl, file, git: required by Homebrew. zsh: the login shell.
   sudo apt-get update -qq
-  sudo apt-get install -y -qq build-essential procps curl file git zsh unzip fontconfig
+  # vim: EDITOR is vim, and Mint has only vim.tiny (`vi`).
+  sudo apt-get install -y -qq build-essential procps curl file git zsh unzip fontconfig vim
 
   local fontdir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
   if [[ ! -d "$fontdir" ]]; then
@@ -139,6 +151,8 @@ tmux_plugins() {
 PACKAGES=(zsh bash git tmux nvim yazi gh)
 if [[ $OS == mac ]]; then
   PACKAGES+=(ghostty)
+else
+  PACKAGES+=(profile)   # ~/.profile for the graphical login (macOS does not use it)
 fi
 
 # Folders linked as one link, not file by file. A file that the app (or you)

@@ -923,7 +923,13 @@ do
   --    :Mason
   --
   -- You can press `g?` for help in this menu.
-  local ensure_installed = vim.tbl_filter(function(name) return not (is_mac and name == 'clangd') end, vim.tbl_keys(servers or {})) -- On macOS clangd comes from Xcode, not Mason
+  -- Servers that Mason must not install:
+  --   clangd on macOS: it comes from Xcode.
+  --   basedpyright on Linux: it comes from `uv tool install basedpyright`, because Mason's pip install needs python3-venv.
+  local function skip_in_mason(name)
+    return (is_mac and name == 'clangd') or (not is_mac and name == 'basedpyright')
+  end
+  local ensure_installed = vim.tbl_filter(function(name) return not skip_in_mason(name) end, vim.tbl_keys(servers or {}))
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
     'prettier', -- Formats JavaScript, TypeScript and JSON
