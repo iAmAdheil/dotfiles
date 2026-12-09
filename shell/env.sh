@@ -181,8 +181,6 @@ path_prepend "$HOME/.local/bin"
 
 path_append "$GOPATH/bin"
 path_append "$BUN_INSTALL/bin"
-path_append "$HOME/.kilo/bin"        # has its own tree-sitter. Appended, so homebrew's wins.
-path_append "$HOME/.kimi-code/bin"   # has an older fd. Appended, so homebrew's wins.
 path_append "$HOME/.maestro/bin"
 path_append "$HOME/.antigravity/antigravity/bin"
 
