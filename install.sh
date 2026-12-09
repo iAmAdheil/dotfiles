@@ -22,8 +22,8 @@ if [[ "$DOTFILES" != "$HOME/dotfiles" ]]; then
   exit 1
 fi
 
-# shell/ is not linked. zsh and bash load its files from the repo.
-PACKAGES=(zsh bash git starship)
+# Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
+PACKAGES=(zsh bash git)
 case "$OSTYPE" in
   darwin*) PACKAGES+=(ghostty) ;;
   linux*)  ;;

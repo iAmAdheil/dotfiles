@@ -13,7 +13,7 @@ git clone https://github.com/iAmAdheil/dotfiles ~/dotfiles
 
 ## Daily use
 
-- Edit the files in `~/dotfiles`, or edit the linked file where it is (`~/.zshrc`, `~/.config/starship.toml`, ...). Both change the same file.
+- Edit the files in `~/dotfiles`, or edit the linked file where it is (`~/.zshrc`, `~/.gitconfig`, ...). Both change the same file.
 - Commit and push from one machine. Run `git -C ~/dotfiles pull` on the other.
 - Run `install.sh` again only after you add a new file.
 
@@ -22,7 +22,10 @@ git clone https://github.com/iAmAdheil/dotfiles ~/dotfiles
 Each top-level folder is a package. The files in it have the same path they have under `$HOME`
 (the GNU stow layout). Example: `git/.config/git/ignore` is linked to `~/.config/git/ignore`.
 
-Exception: `shell/` is not linked. zsh and bash load its files directly from `~/dotfiles/shell/`.
+Exceptions, not linked:
+- `shell/`: zsh and bash load its files directly from `~/dotfiles/shell/`.
+- `starship/`: `env.sh` sets `STARSHIP_CONFIG=~/dotfiles/starship/starship.toml`.
+
 The repo must be at `~/dotfiles`.
 
 | Package | Contents | Machines |
@@ -33,7 +36,7 @@ The repo must be at `~/dotfiles`.
 | `zsh` | `.zshenv` (loads env.sh), `.zprofile` (macOS PATH order fix), `.zshrc` (interactive) | all |
 | `bash` | `.bashrc`, `.bash_profile`: load the same env.sh and aliases.sh | all |
 | `git` | `.gitconfig`, `.config/git/ignore` | all |
-| `starship` | `.config/starship.toml` | all |
+| `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |
 | `ghostty` | `.config/ghostty/config.ghostty`, backgrounds | macOS |
 
 ### Where to put a change

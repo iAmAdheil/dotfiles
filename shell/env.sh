@@ -47,6 +47,8 @@ unset _brew
 export GOPATH="$HOME/go"
 export BUN_INSTALL="$HOME/.bun"
 export NVM_DIR="$HOME/.nvm"
+# Starship reads this file directly from the repo (no link in ~/.config).
+export STARSHIP_CONFIG="$DOTFILES/starship/starship.toml"
 
 # Prepend only a folder that must win over an earlier one.
 # ~/.local/bin holds my own tools (native claude, uv tools).
