@@ -9,13 +9,26 @@ git clone https://github.com/iAmAdheil/dotfiles ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
-`install.sh` makes symlinks from `$HOME` to the files in this repo. It moves any file in the way to `~/.dotfiles-backup/`.
+`install.sh` does these steps. It is safe to run again: it installs only what is missing.
+
+1. Linux (Mint, Ubuntu): installs base packages with apt (zsh, compilers, curl) and the JetBrainsMono Nerd Font. Needs sudo.
+2. Installs Homebrew if it is missing, then runs `brew bundle` with the [Brewfile](Brewfile).
+3. Installs uv and Claude Code with their own installers, if they are missing.
+4. Links the config files into `$HOME`. A file in the way moves to `~/.dotfiles-backup/`.
+5. Linux: makes zsh the login shell.
+
+`./install.sh --links` does step 4 only.
+
+### Packages
+
+The [Brewfile](Brewfile) has one list for both machines and a `macOS only` section.
+To install a tool on both machines, move its line to the top section.
 
 ## Daily use
 
 - Edit the files in `~/dotfiles`, or edit the linked file where it is (`~/.zshrc`, `~/.gitconfig`, ...). Both change the same file.
 - Commit and push from one machine. Run `git -C ~/dotfiles pull` on the other.
-- Run `install.sh` again only after you add a new file.
+- Run `install.sh` again after you add a file or a package. Use `--links` if you added only a file.
 
 ## Layout
 

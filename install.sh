@@ -1,20 +1,41 @@
 #!/usr/bin/env bash
-# Link the files in this repo into $HOME.
+# Set up this machine from the dotfiles repo. macOS or Linux Mint / Ubuntu.
 #
-# Each top-level folder is a "package". The files inside it have the same path
-# they must have under $HOME. Example: git/.config/git/ignore -> ~/.config/git/ignore
-# (This is the GNU stow layout, but stow is not necessary.)
+#   ./install.sh           Install packages, then link the config files.
+#   ./install.sh --links   Link the config files only (fast; use after a git pull that adds a file).
 #
-# Safe to run again: a correct link is left as it is. A real file in the way
-# is moved to ~/.dotfiles-backup/<time>/ before the link is made.
+# Safe to run again: it installs only what is missing and leaves correct links as they are.
 #
-# To add a file: put it in a package at its $HOME path, then run ./install.sh.
-# To add a package: make the folder and add its name to a list below.
+# Steps:
+#   1. Linux: apt base packages (zsh, compilers, curl) and the Nerd Font.
+#   2. Homebrew, if it is missing. Then `brew bundle` with ./Brewfile.
+#   3. Tools with their own installers: uv, Claude Code.
+#   4. Links from $HOME to the files in this repo (see "Links" below).
+#   5. Linux: make zsh the login shell.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 BACKED_UP=0
+LINKS_ONLY=0
+if [[ "${1:-}" == "--links" ]]; then
+  LINKS_ONLY=1
+fi
+
+# Print a blue step header.
+step() {
+  printf '\n\033[1;34m==> %s\033[0m\n' "$*"
+}
+
+# Print a yellow warning to stderr.
+warn() {
+  printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2
+}
+
+# Return true if a command exists.
+has() {
+  command -v "$1" >/dev/null 2>&1
+}
 
 # zsh and bash load shell/*.sh from ~/dotfiles. A clone in another place does not work.
 if [[ "$DOTFILES" != "$HOME/dotfiles" ]]; then
@@ -22,12 +43,91 @@ if [[ "$DOTFILES" != "$HOME/dotfiles" ]]; then
   exit 1
 fi
 
-# Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
-PACKAGES=(zsh bash git)
 case "$OSTYPE" in
-  darwin*) PACKAGES+=(ghostty) ;;
-  linux*)  ;;
+  darwin*)
+    OS=mac
+    ;;
+  linux*)
+    OS=linux
+    ;;
+  *)
+    echo "error: unsupported OS: $OSTYPE" >&2
+    exit 1
+    ;;
 esac
+
+# ---------------------------------------------------------------------------
+# 1. Linux base packages
+# ---------------------------------------------------------------------------
+linux_base() {
+  if ! has apt-get; then
+    echo "error: this script supports apt-based Linux only (Mint, Ubuntu, Debian)" >&2
+    exit 1
+  fi
+
+  step "apt: base packages (needs sudo)"
+  # build-essential, procps, curl, file, git: required by Homebrew. zsh: the login shell.
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq build-essential procps curl file git zsh unzip fontconfig
+
+  local fontdir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
+  if [[ ! -d "$fontdir" ]]; then
+    step "Font: JetBrainsMono Nerd Font (icons in the prompt and in eza)"
+    mkdir -p "$fontdir"
+    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz \
+      | tar -xJ -C "$fontdir"
+    fc-cache -f "$fontdir" >/dev/null
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# 2. Homebrew and the Brewfile
+# ---------------------------------------------------------------------------
+brew_packages() {
+  local prefix=/opt/homebrew
+  if [[ $OS == linux ]]; then
+    prefix=/home/linuxbrew/.linuxbrew
+  fi
+
+  if [[ ! -x "$prefix/bin/brew" ]]; then
+    step "Homebrew: install"
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+  eval "$("$prefix/bin/brew" shellenv)"
+
+  step "Homebrew: brew bundle (installs only what is missing)"
+  if ! brew bundle --no-upgrade --file="$DOTFILES/Brewfile"; then
+    warn "brew bundle could not install some packages. See the output above."
+  fi
+
+  mkdir -p "$HOME/.nvm"   # nvm from Homebrew needs this folder
+}
+
+# ---------------------------------------------------------------------------
+# 3. Tools with their own installers (they go to ~/.local/bin)
+# ---------------------------------------------------------------------------
+other_tools() {
+  if ! has uv && [[ ! -x "$HOME/.local/bin/uv" ]]; then
+    step "uv: install"
+    # UV_NO_MODIFY_PATH: do not edit the shell files. env.sh already has ~/.local/bin.
+    curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+  fi
+  if ! has claude && [[ ! -x "$HOME/.local/bin/claude" ]]; then
+    step "Claude Code: install"
+    curl -fsSL https://claude.ai/install.sh | bash
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# 4. Links
+# Each package folder holds files at the same path they have under $HOME.
+# Example: git/.config/git/ignore -> ~/.config/git/ignore
+# Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
+# ---------------------------------------------------------------------------
+PACKAGES=(zsh bash git)
+if [[ $OS == mac ]]; then
+  PACKAGES+=(ghostty)
+fi
 
 link() {
   local src="$1" dst="$2"
@@ -45,12 +145,53 @@ link() {
   echo "linked  ~/${dst#$HOME/}"
 }
 
-for pkg in "${PACKAGES[@]}"; do
-  while IFS= read -r -d '' src; do
-    link "$src" "$HOME/${src#"$DOTFILES/$pkg/"}"
-  done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store ! -name '*.sw[po]' ! -name '*~' -print0)
-done
+link_all() {
+  step "Links: ${PACKAGES[*]}"
+  local pkg src
+  for pkg in "${PACKAGES[@]}"; do
+    while IFS= read -r -d '' src; do
+      link "$src" "$HOME/${src#"$DOTFILES/$pkg/"}"
+    done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store ! -name '*.sw[po]' ! -name '*~' -print0)
+  done
+  if (( BACKED_UP )); then
+    echo "Old files: $BACKUP"
+  fi
+}
 
-echo "Done: ${PACKAGES[*]}. Open a new shell to load the changes."
-(( BACKED_UP )) && echo "Old files: $BACKUP"
-exit 0
+# ---------------------------------------------------------------------------
+# 5. Login shell (Linux; macOS already uses zsh)
+# ---------------------------------------------------------------------------
+login_shell() {
+  local zsh_path=/usr/bin/zsh current
+  current="$(getent passwd "$USER" | cut -d: -f7)"
+  if [[ "$current" != "$zsh_path" ]]; then
+    step "Login shell: $current -> $zsh_path (asks for your password)"
+    if ! chsh -s "$zsh_path"; then
+      warn "chsh failed. Run: chsh -s $zsh_path"
+    fi
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+if (( ! LINKS_ONLY )); then
+  if [[ $OS == linux ]]; then
+    linux_base
+  fi
+  brew_packages
+  other_tools
+fi
+
+link_all
+
+if (( ! LINKS_ONLY )) && [[ $OS == linux ]]; then
+  login_shell
+fi
+
+# An installer can add lines to a linked shell file. Show it, so it does not go into git by accident.
+if [[ -n "$(git -C "$DOTFILES" status --porcelain)" ]]; then
+  warn "files in ~/dotfiles changed. Check them with: git -C ~/dotfiles diff"
+fi
+
+step "Done. Open a new terminal (or run: exec zsh)."

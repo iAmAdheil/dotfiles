@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # macOS-only environment. Loaded at the end of env.sh. No aliases here (see aliases.sh).
 
 export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@3/lib/pkgconfig"
