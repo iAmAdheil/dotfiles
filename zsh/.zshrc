@@ -44,8 +44,8 @@ setopt prompt_subst
 # ---------------------------------------------------------------------------
 
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=1000000
-SAVEHIST=1000000
+HISTSIZE=100000
+SAVEHIST=100000
 HISTORY_IGNORE="(ls|l|ll|la|pwd|clear|history|exit)"
 
 setopt extended_history      # save the time of each command
@@ -187,6 +187,20 @@ _source_first "$HOME/.agents/skill-library/skill-tools.zsh"
 # Prompt
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
+fi
+
+# fzf: Ctrl+R, Ctrl+T, Alt+C, and `**<Tab>` completion. Settings are in aliases.sh.
+# Load the files from Homebrew directly: no subprocess at startup.
+# Only when input is a terminal: in `zsh -i -c cmd` from a script, the files
+# print "can't change option: zle".
+if [[ -t 0 ]] && (( $+commands[fzf] )); then
+  _source_first "$HOMEBREW_PREFIX/opt/fzf/shell/completion.zsh"
+  _source_first "$HOMEBREW_PREFIX/opt/fzf/shell/key-bindings.zsh"
+fi
+
+# zoxide: `z <part of a folder name>` jumps there. `zi` picks with fzf.
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
 fi
 
 

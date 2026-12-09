@@ -45,6 +45,34 @@ if has bat; then
   export MANROFFOPT="-c"
 fi
 
+# fzf: settings for the key bindings. The bindings load in ~/.zshrc and ~/.bashrc.
+#   Ctrl+R  search history
+#   Ctrl+T  pick files, paste them on the command line
+#   Alt+C   cd into a folder
+if has fzf; then
+  export FZF_DEFAULT_OPTS="--height=50% --layout=reverse --border --info=inline"
+
+  # Use fd: it is fast, it shows hidden files, and it obeys .gitignore.
+  if has fd; then
+    export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git"
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND="fd --type d --hidden --follow --exclude .git"
+  fi
+
+  # Preview the file under the cursor with bat, and the folder with eza.
+  if has bat; then
+    export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {}'"
+  fi
+  if has eza; then
+    export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always {}'"
+  fi
+fi
+
+# delta: `gds` shows a side-by-side diff (wide windows only).
+if has delta; then
+  alias gds="DELTA_FEATURES=+side-by-side git diff"
+fi
+
 
 # ---------------------------------------------------------------------------
 # OS-specific aliases

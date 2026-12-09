@@ -10,3 +10,27 @@
 	rebase = true
 [init]
 	defaultbranch = master
+
+# --- delta: pager for diff, show, log -p, blame ---------------------------
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only    # `git add -p` with colors
+[delta]
+	navigate = true        # n / N: jump to the next / previous file
+	line-numbers = true
+[merge]
+	conflictStyle = zdiff3 # show the original text in conflicts too
+[diff]
+	colorMoved = default   # moved lines get their own color
+
+# --- Aliases ----------------------------------------------------------------
+[alias]
+	st = status -sb
+	# Commit tree for all branches, one line per commit.
+	graph = log --graph --branches --remotes --tags HEAD --format='%C(yellow)%h%C(reset) %C(green)(%ar)%C(reset) %s %C(dim)- %an%C(reset)%C(auto)%d%C(reset)'
+	# Save all work as a "WIP" commit, and undo it later.
+	wip = !git add -A && git commit --no-verify -m WIP
+	unwip = !git log -1 --format=%s | grep -qx WIP && git reset HEAD~1
+	# Undo the last commit, keep its changes staged.
+	undo = reset --soft HEAD~1

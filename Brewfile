@@ -27,6 +27,9 @@ brew "tlrc"          # tldr pages
 brew "tmux"
 brew "neovim"
 brew "micro"
+brew "fzf"           # fuzzy finder: Ctrl+R, Ctrl+T, Alt+C
+brew "zoxide"        # z: jump to folders you use often
+brew "git-delta"     # colored git diffs with syntax highlighting
 
 # Terminal UIs and system monitors
 brew "btop"

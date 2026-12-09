@@ -40,6 +40,23 @@ else
 fi
 
 
+# fzf: Ctrl+R, Ctrl+T, Alt+C. Settings are in aliases.sh.
+if command -v fzf >/dev/null; then
+  for _file in completion.bash key-bindings.bash; do
+    if [ -f "$HOMEBREW_PREFIX/opt/fzf/shell/$_file" ]; then
+      # shellcheck source=/dev/null
+      . "$HOMEBREW_PREFIX/opt/fzf/shell/$_file"
+    fi
+  done
+  unset _file
+fi
+
+# zoxide: `z <part of a folder name>`. Must come after the prompt setup.
+if command -v zoxide >/dev/null; then
+  eval "$(zoxide init bash)"
+fi
+
+
 # Machine-only settings and secrets (not in git)
 if [ -f "$HOME/.bashrc.local" ]; then
   . "$HOME/.bashrc.local"
