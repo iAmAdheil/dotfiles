@@ -1,45 +1,49 @@
 #!/usr/bin/env bash
-# Link the files in this repo to their places in $HOME.
+# Link the files in this repo into $HOME.
+#
+# Each top-level folder is a "package". The files inside it have the same path
+# they must have under $HOME. Example: git/.config/git/ignore -> ~/.config/git/ignore
+# (This is the GNU stow layout, but stow is not necessary.)
+#
 # Safe to run again: a correct link is left as it is. A real file in the way
 # is moved to ~/.dotfiles-backup/<time>/ before the link is made.
 #
-# To add a new file: copy it into this repo, add one `link` line below, run ./install.sh.
+# To add a file: put it in a package at its $HOME path, then run ./install.sh.
+# To add a package: make the folder and add its name to a list below.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+BACKED_UP=0
+
+PACKAGES=(shell zsh bash git starship)
+case "$OSTYPE" in
+  darwin*) PACKAGES+=(ghostty) ;;
+  linux*)  ;;
+esac
 
 link() {
-  local src="$DOTFILES/$1" dst="$2"
+  local src="$1" dst="$2"
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
-    echo "ok      $dst"
     return
   fi
   if [[ -e "$dst" || -L "$dst" ]]; then
-    mkdir -p "$BACKUP"
-    mv "$dst" "$BACKUP/"
-    echo "backup  $dst -> $BACKUP/"
+    mkdir -p "$BACKUP/$(dirname "${dst#$HOME/}")"
+    mv "$dst" "$BACKUP/${dst#$HOME/}"
+    echo "backup  ~/${dst#$HOME/}"
+    BACKED_UP=1
   fi
   mkdir -p "$(dirname "$dst")"
   ln -s "$src" "$dst"
-  echo "linked  $dst"
+  echo "linked  ~/${dst#$HOME/}"
 }
 
-# --- All machines -----------------------------------------------------------
-link zsh/zshrc                 "$HOME/.zshrc"
-link git/gitconfig             "$HOME/.gitconfig"
-link git/ignore                "$HOME/.config/git/ignore"
-link starship/starship.toml    "$HOME/.config/starship.toml"
+for pkg in "${PACKAGES[@]}"; do
+  while IFS= read -r -d '' src; do
+    link "$src" "$HOME/${src#"$DOTFILES/$pkg/"}"
+  done < <(find "$DOTFILES/$pkg" -type f ! -name .DS_Store -print0)
+done
 
-# --- macOS only -------------------------------------------------------------
-if [[ "$OSTYPE" == darwin* ]]; then
-  link ghostty/config.ghostty  "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
-  link ghostty/backgrounds     "$HOME/.config/ghostty/backgrounds"
-fi
-
-# --- Linux only -------------------------------------------------------------
-if [[ "$OSTYPE" == linux* ]]; then
-  :  # nothing yet
-fi
-
-echo "Done. Open a new shell to load the changes."
+echo "Done: ${PACKAGES[*]}. Open a new shell to load the changes."
+(( BACKED_UP )) && echo "Old files: $BACKUP"
+exit 0

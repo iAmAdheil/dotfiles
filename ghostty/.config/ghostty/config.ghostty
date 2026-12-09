@@ -2,7 +2,8 @@ theme = Arthur
 cursor-style = block
 cursor-style-blink = false
 cursor-color = #c9a94e
-shell-integration-features = no-cursor
+# ssh-terminfo, ssh-env: SSH to the Linux machine works with TERM=xterm-ghostty.
+shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 macos-option-as-alt = true
 bell-features = system
 # --- Background ---
