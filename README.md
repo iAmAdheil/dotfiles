@@ -55,6 +55,7 @@ The repo must be at `~/dotfiles`.
 | `git` | `.gitconfig`, `.config/git/ignore` | all |
 | `tmux` | `.tmux.conf`. install.sh installs TPM and the plugins | all |
 | `nvim` | `.config/nvim`, based on kickstart.nvim (upstream commit `8e35dbe`). Linked as one folder | all |
+| `vim` | `.vimrc` (vim is `$EDITOR`) | all |
 | `yazi` | `.config/yazi/yazi.toml` | all |
 | `gh` | `.config/gh/config.yml` only. `hosts.yml` holds the GitHub token: never add it | all |
 | `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |

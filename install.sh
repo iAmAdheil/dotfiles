@@ -157,7 +157,7 @@ tmux_plugins() {
 # Example: git/.config/git/ignore -> ~/.config/git/ignore
 # Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
 # ---------------------------------------------------------------------------
-PACKAGES=(zsh bash git tmux nvim yazi gh)
+PACKAGES=(zsh bash git tmux nvim vim yazi gh)
 if [[ $OS == mac ]]; then
   PACKAGES+=(ghostty)
 else
