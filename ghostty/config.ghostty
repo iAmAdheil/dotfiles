@@ -1,0 +1,30 @@
+theme = Arthur
+cursor-style = block
+cursor-style-blink = false
+cursor-color = #c9a94e
+shell-integration-features = no-cursor
+macos-option-as-alt = true
+bell-features = system
+# --- Background ---
+# A black base keeps the terminal dark while preserving the translucent image treatment.
+background = #000000
+background-opacity = 0.92
+# Classic blur. Do NOT use the macOS glass values (macos-glass-regular, macos-glass-clear):
+# in Ghostty 1.4.0 they hide the background image (tested).
+background-blur = true
+# Keep native fullscreen. (Non-native fullscreen is off on purpose.)
+macos-non-native-fullscreen = false
+
+# --- Background image: Michael Jackson, Dangerous Tour 1992 (credit: backgrounds/CREDITS.txt) ---
+# Lower the opacity (0 to 1) to make it fainter, raise it to make it stronger.
+# mj-centered.png is mj.png enlarged and cropped to 2560x1600 with him at the center.
+background-image = ~/.config/ghostty/backgrounds/mj-centered.png
+background-image-fit = cover
+background-image-position = center
+background-image-opacity = 0.1
+
+font-family = "JetBrainsMono Nerd Font"
+
+# Bold text (the Starship prompt is all bold) uses the heaviest face: ExtraBold.
+font-style-bold = "ExtraBold"
+font-style-bold-italic = "ExtraBold Italic"

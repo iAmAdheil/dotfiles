@@ -1,0 +1,137 @@
+# One-line prompt, styled like powerlevel10k "lean".
+# Looks like:   [~/.config/qtile]  master ⇣1 +8 !1 
+# Needs a Nerd Font (v3) in the terminal for the icons.
+# All text is bold. Colors are xterm-256 numbers: 31/39 blue, 76 green, 178 yellow, 196 red.
+# The arrow is the Nerd Font chevron U+F054: #6bd732 bright green, red on error.
+# Language icons show only when the folder holds files of that language.
+
+add_newline = true  # Blank line between the previous command output and the next prompt
+
+format = "$os$directory${custom.js}${custom.ts}${custom.html}$python$rust$c$cpp$golang$java$kotlin$swift$lua$ruby$php$docker_context$git_branch$git_status$character"
+
+[os]
+disabled = false
+style = "bold white"
+format = "[$symbol]($style) "
+
+[os.symbols]
+Arch = ""
+Macos = ""
+Linux = ""
+
+# The directory module draws [path] with blue brackets.
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+style = "bold 31"
+before_repo_root_style = "bold 31"
+repo_root_style = "bold 39"
+format = "[\\[]($style)[$path]($style)[$read_only]($read_only_style)[\\]]($style) "
+repo_root_format = "[\\[]($style)[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)[\\]]($style) "
+
+# --- Languages ---
+[golang]
+symbol = ""
+style = "bold 76"
+format = "[$symbol]($style) "
+
+[python]
+symbol = ""
+style = "bold 220"
+format = "[$symbol]($style) "
+
+[rust]
+symbol = ""
+style = "bold 208"
+format = "[$symbol]($style) "
+
+[c]
+symbol = ""
+style = "bold 33"
+format = "[$symbol]($style) "
+
+[cpp]
+disabled = false
+symbol = ""
+style = "bold 33"
+format = "[$symbol]($style) "
+
+[java]
+symbol = ""
+style = "bold 166"
+format = "[$symbol]($style) "
+
+[kotlin]
+symbol = ""
+style = "bold 99"
+format = "[$symbol]($style) "
+
+[swift]
+symbol = ""
+style = "bold 208"
+format = "[$symbol]($style) "
+
+[lua]
+symbol = ""
+style = "bold 33"
+format = "[$symbol]($style) "
+
+[ruby]
+symbol = ""
+style = "bold 160"
+format = "[$symbol]($style) "
+
+[php]
+symbol = ""
+style = "bold 99"
+format = "[$symbol]($style) "
+
+[docker_context]
+symbol = ""
+style = "bold 39"
+format = "[$symbol]($style) "
+
+# JavaScript, TypeScript, and HTML have no built-in module that fits, so they use custom ones.
+[custom.js]
+detect_extensions = ["js", "mjs", "cjs", "jsx"]
+symbol = ""
+style = "bold 220"
+format = "[$symbol]($style) "
+
+[custom.ts]
+detect_extensions = ["ts", "mts", "cts", "tsx"]
+symbol = ""
+style = "bold 33"
+format = "[$symbol]($style) "
+
+[custom.html]
+detect_extensions = ["html", "htm"]
+symbol = ""
+style = "bold 202"
+format = "[$symbol]($style) "
+
+[nodejs]
+disabled = true
+
+[git_branch]
+symbol = "  "
+style = "bold 76"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold 178"
+format = "($ahead_behind$conflicted$stashed$deleted$renamed$staged$modified$untracked)"
+ahead = "[⇡${count}](bold 76) "
+behind = "[⇣${count}](bold 76) "
+diverged = "[⇣${behind_count}⇡${ahead_count}](bold 76) "
+conflicted = "[~${count}](bold 196) "
+stashed = "[*${count}](bold 76) "
+deleted = "[-${count}](bold 178) "
+renamed = "[»${count}](bold 178) "
+staged = "[+${count}](bold 178) "
+modified = "[!${count}](bold 178) "
+untracked = "[?${count}](bold 39) "
+
+[character]
+success_symbol = "[](bold #6bd732)"
+error_symbol = "[](bold 196)"

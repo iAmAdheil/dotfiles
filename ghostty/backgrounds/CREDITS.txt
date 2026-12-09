@@ -1,0 +1,6 @@
+mj.png
+  Photo: "Michael Jackson (21022972230).jpg" by Daniele Dalledonne, 15 July 2009
+  (Dangerous Tour, Monza, Italy, 6 July 1992)
+  Source: https://commons.wikimedia.org/wiki/File:Michael_Jackson_(21022972230).jpg
+  License: CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+  Changes: converted from JPEG to PNG (mj.png). mj-centered.png is mj.png enlarged 1.68x and cropped to 2560x1600.

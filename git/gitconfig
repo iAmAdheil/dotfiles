@@ -1,0 +1,12 @@
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[user]
+	name = iAmAdheil
+	email = adheilgupta@gmail.com
+[pull]
+	rebase = true
+[init]
+	defaultbranch = master
