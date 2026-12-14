@@ -1,14 +1,14 @@
 -- Floating file name at the top right of every pane (incline.nvim).
--- The active pane uses a bright color. Colors come from the Solarized Osaka theme.
+-- The active pane uses a bright color. Colors come from the theme.
 vim.pack.add { 'https://github.com/b0o/incline.nvim' }
 
-local colors = require('solarized-osaka.colors').setup()
+local theme = require 'custom.themes'
 
 require('incline').setup {
   highlight = {
     groups = {
-      InclineNormal = { guibg = colors.magenta500, guifg = colors.base04 },
-      InclineNormalNC = { guifg = colors.violet500, guibg = colors.base03 },
+      InclineNormal = { guibg = theme.pane_active.bg, guifg = theme.pane_active.fg },
+      InclineNormalNC = { guifg = theme.pane_inactive.fg, guibg = theme.pane_inactive.bg },
     },
   },
   window = { margin = { vertical = 0, horizontal = 1 } },

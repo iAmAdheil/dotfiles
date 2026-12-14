@@ -1,7 +1,7 @@
 -- Tab line with no plugin, like the devaslife setup. Each tab is a trapezoid, wider at the bottom.
 -- Neovim shows the tab line only when there are 2 or more tab pages (`showtabline = 1`).
 -- Each tab shows the file name of its active window, with an icon from mini.icons.
--- Active tab: bold dark text on yellow. Inactive tab: grey text on a dark block.
+-- Active tab: bold dark text on yellow. Inactive tab: grey text on a dark block. Colors come from the theme.
 
 local LEFT_SEPARATOR = '\u{e0ba}'
 local RIGHT_SEPARATOR = '\u{e0b8}'
@@ -10,13 +10,13 @@ local MAX_NAME_LENGTH = 20
 local TRUNCATED_NAME_LENGTH = 17
 
 local function define_highlights()
-  local colors = require('solarized-osaka.colors').setup()
+  local theme = require 'custom.themes'
   local set = function(name, val) vim.api.nvim_set_hl(0, name, val) end
-  set('CustomTabActive', { fg = colors.base04, bg = colors.yellow400, bold = true })
-  set('CustomTabInactive', { fg = colors.base0, bg = colors.base02 })
+  set('CustomTabActive', { fg = theme.tab_active.fg, bg = theme.tab_active.bg, bold = true })
+  set('CustomTabInactive', theme.tab_inactive)
   -- The separators take the colour of their tab on a transparent background.
-  set('CustomTabSepActive', { fg = colors.yellow400, bg = 'NONE' })
-  set('CustomTabSepInactive', { fg = colors.base02, bg = 'NONE' })
+  set('CustomTabSepActive', { fg = theme.tab_active.bg, bg = 'NONE' })
+  set('CustomTabSepInactive', { fg = theme.tab_inactive.bg, bg = 'NONE' })
   set('CustomTabFill', { bg = 'NONE' })
 end
 

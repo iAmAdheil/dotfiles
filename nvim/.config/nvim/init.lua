@@ -503,27 +503,8 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  -- Load the colorscheme here.
-  -- Solarized Osaka, the theme from the devaslife Neovim setup.
-  -- Keep the editor transparent so the terminal's background image and opacity show through.
-  -- Floating windows remain solid so their text stays easy to read.
-  vim.pack.add { gh 'craftzdog/solarized-osaka.nvim' }
-  require('solarized-osaka').setup {
-    transparent = true,
-    styles = {
-      comments = { italic = false }, -- Disable italics in comments
-      sidebars = 'transparent',
-    },
-    -- The theme colors for comments and line numbers are too dark. They had contrast 3.1 and 2.1
-    -- against the terminal background (#1c1c1c). These colors give 5.4 and 4.6. The minimum for text is 4.5.
-    on_highlights = function(hl)
-      hl.Comment.fg = '#839496'
-      hl.LineNr.fg = '#74898d'
-      -- Dim the tab arrows, trailing dots and nbsp marks from 'listchars'. They are hints, not text.
-      hl.Whitespace = { fg = '#3d4b4f' }
-    end,
-  }
-  vim.cmd.colorscheme 'solarized-osaka'
+  -- Each theme is one file in `lua/custom/themes/`. To change the theme, edit `lua/custom/themes/init.lua`.
+  require 'custom.themes'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }

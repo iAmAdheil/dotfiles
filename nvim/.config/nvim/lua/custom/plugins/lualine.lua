@@ -4,7 +4,7 @@
 -- The file name also shows per pane in incline.lua.
 vim.pack.add { 'https://github.com/nvim-lualine/lualine.nvim' }
 
-local c = require('solarized-osaka.colors').setup { transform = true }
+local theme = require 'custom.themes'
 
 -- Line counts like `git diff --stat` (a changed line counts as one added and one removed).
 -- nil outside a git repo.
@@ -56,35 +56,35 @@ require('lualine').setup {
       {
         function() return vim.fs.basename(project_root()) end,
         cond = function() return project_root() ~= vim.uv.cwd() end,
-        color = { fg = c.magenta, gui = 'bold' },
+        color = { fg = theme.project, gui = 'bold' },
       },
       { 'filetype', icon_only = true, colored = false, padding = { left = 1, right = 0 } },
-      { path_dir, color = { fg = c.base00 }, padding = { left = 1, right = 0 } },
+      { path_dir, color = { fg = theme.path }, padding = { left = 1, right = 0 } },
       { 'filename', path = 0, color = { gui = 'bold' }, padding = { left = 0, right = 1 }, symbols = { modified = '[+]', readonly = '[RO]', unnamed = '[No Name]' } },
     },
     lualine_x = {
       -- Pending keys such as `d3`. `cmdheight` is 0, so Neovim draws them here (`showcmdloc = 'statusline'`).
       {
         function() return '%S' end,
-        color = { fg = c.green },
+        color = { fg = theme.green },
       },
       -- Macro recording. The command line is hidden, so this is the only sign that a macro records.
       {
         function() return 'recording @' .. vim.fn.reg_recording() end,
         cond = function() return vim.fn.reg_recording() ~= '' end,
-        color = { fg = c.red, gui = 'bold' },
+        color = { fg = theme.red, gui = 'bold' },
       },
       { 'diagnostics', symbols = { error = '\u{f057} ', warn = '\u{f071} ', info = '\u{f05a} ', hint = '\u{f0eb} ' } },
       {
         function() return '+' .. diff_stat().added end,
         cond = function() return (diff_stat() or { added = 0 }).added > 0 end,
-        color = { fg = c.green },
+        color = { fg = theme.green },
         padding = { left = 1, right = 0 },
       },
       {
         function() return '-' .. diff_stat().removed end,
         cond = function() return (diff_stat() or { removed = 0 }).removed > 0 end,
-        color = { fg = c.red },
+        color = { fg = theme.red },
       },
     },
     lualine_y = { 'progress' },
