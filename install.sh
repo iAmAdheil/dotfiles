@@ -156,11 +156,10 @@ tmux_plugins() {
 # Each package folder holds files at the same path they have under $HOME.
 # Example: git/.config/git/ignore -> ~/.config/git/ignore
 # Not linked: shell/ (zsh and bash load it from the repo) and starship/ (found by $STARSHIP_CONFIG).
+# ghostty/ holds three packages: common (both machines), mac and linux (one config.ghostty each).
 # ---------------------------------------------------------------------------
-PACKAGES=(zsh bash git tmux nvim vim yazi gh)
-if [[ $OS == mac ]]; then
-  PACKAGES+=(ghostty)
-else
+PACKAGES=(zsh bash git tmux nvim vim yazi gh ghostty/common "ghostty/$OS")
+if [[ $OS == linux ]]; then
   PACKAGES+=(profile)   # ~/.profile for the graphical login (macOS does not use it)
 fi
 
