@@ -1,5 +1,5 @@
 # Ghostty config for Linux. The Mac config is ghostty/mac/.config/ghostty/config.ghostty.
-# macOS-only keys (macos-option-as-alt, macos-non-native-fullscreen) are left out.
+# Keep the two files the same, except for the settings that apply to one OS only.
 
 # Launch zsh instead of the login shell
 command = /usr/bin/zsh
@@ -7,24 +7,30 @@ command = /usr/bin/zsh
 theme = Arthur
 cursor-style = block
 cursor-style-blink = false
-cursor-color = #c9a94e
-shell-integration-features = no-cursor
+cursor-color = #ff3a36
+# A red trail follows the cursor when it moves. Remove this line to stop the effect.
+custom-shader = ~/.config/ghostty/shaders/cursor_trail.glsl
+# ssh-terminfo, ssh-env: SSH to another machine works with TERM=xterm-ghostty.
+shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 bell-features = system
-
 # --- Background ---
 # A black base keeps the terminal dark while preserving the translucent image treatment.
-# Opacity needs a compositor (Cinnamon has one).
 background = #000000
-background-opacity = 1
+# Opacity needs a compositor (Cinnamon has one).
+background-opacity = 0.92
 # Blur works only on KDE Plasma. On Cinnamon it has no effect.
 background-blur = true
 
 # --- Background image: Michael Jackson, Dangerous Tour 1992 (credit: backgrounds/CREDITS.txt) ---
 # Lower the opacity (0 to 1) to make it fainter, raise it to make it stronger.
+# mj-centered.png is mj.png enlarged and cropped to 2560x1600 with him at the center.
 background-image = ~/.config/ghostty/backgrounds/mj-centered.png
 background-image-fit = cover
 background-image-position = center
-background-image-opacity = 0.015
+background-image-opacity = 0.1
 
-# Nerd Font for starship and nvim icons (installed in ~/.local/share/fonts)
 font-family = "JetBrainsMono Nerd Font"
+
+# Bold text (the Starship prompt is all bold) uses the heaviest face: ExtraBold.
+font-style-bold = "ExtraBold"
+font-style-bold-italic = "ExtraBold Italic"
