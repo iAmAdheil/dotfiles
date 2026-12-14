@@ -59,7 +59,7 @@ The repo must be at `~/dotfiles`.
 | `yazi` | `.config/yazi/yazi.toml` | all |
 | `gh` | `.config/gh/config.yml` only. `hosts.yml` holds the GitHub token: never add it | all |
 | `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |
-| `ghostty` | `.config/ghostty/config.ghostty`, backgrounds | macOS |
+| `ghostty` | `.config/ghostty/config.ghostty`, backgrounds, cursor shader | macOS |
 
 ### Where to put a change
 

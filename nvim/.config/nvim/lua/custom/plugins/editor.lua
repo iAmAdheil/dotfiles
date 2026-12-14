@@ -47,5 +47,5 @@ require('zen-mode').setup {
 vim.keymap.set('n', '<leader>z', '<cmd>ZenMode<CR>', { desc = '[Z]en mode' })
 
 -- Resize and window animations. Scroll animation is off.
--- Cursor animation is off because smear-cursor.nvim (cursor.lua) already animates the cursor.
+-- Cursor animation is off because a Ghostty shader already animates the cursor.
 require('mini.animate').setup { cursor = { enable = false }, scroll = { enable = false } }
