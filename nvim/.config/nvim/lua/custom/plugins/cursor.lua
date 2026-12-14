@@ -1,5 +1,5 @@
 -- Cursor: one shape per mode, and a red color. The trail behind a moving cursor comes from a
--- Ghostty shader (ghostty/.config/ghostty/shaders/cursor_trail.glsl), not from Neovim.
+-- Ghostty shader (ghostty/common/.config/ghostty/shaders/cursor_trail.glsl), not from Neovim.
 
 -- Block to move, thin bar to type, underline to replace.
 -- Waiting for a motion (after `d`, `y`, `c`) the cursor is a half-height block.

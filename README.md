@@ -39,6 +39,10 @@ Exceptions, not linked:
 - `shell/`: zsh and bash load its files directly from `~/dotfiles/shell/`.
 - `starship/`: `env.sh` sets `STARSHIP_CONFIG=~/dotfiles/starship/starship.toml`.
 
+`ghostty/` holds three packages, because the Mac and Linux need different settings:
+`ghostty/common` (both machines), `ghostty/mac` and `ghostty/linux`. `install.sh` links
+`common` and the folder for this OS. A setting for both machines goes into both config files.
+
 Folders in `LINK_DIRS` (in `install.sh`) get one link for the whole folder, not one link
 for each file. Now only `~/.config/nvim`. A new file in that folder goes into the repo at once.
 For all other packages, run `./install.sh --links` after you add a file.
@@ -59,7 +63,9 @@ The repo must be at `~/dotfiles`.
 | `yazi` | `.config/yazi/yazi.toml` | all |
 | `gh` | `.config/gh/config.yml` only. `hosts.yml` holds the GitHub token: never add it | all |
 | `starship` (not linked) | `starship.toml`, found by `$STARSHIP_CONFIG` | all |
-| `ghostty` | `.config/ghostty/config.ghostty`, backgrounds, cursor shader | macOS |
+| `ghostty/common` | backgrounds, cursor shader | all |
+| `ghostty/mac` | `.config/ghostty/config.ghostty` for macOS | macOS |
+| `ghostty/linux` | `.config/ghostty/config.ghostty` for Linux | Linux |
 
 ### Where to put a change
 
